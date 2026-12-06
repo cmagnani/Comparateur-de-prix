@@ -42,7 +42,13 @@
     }
   }
 
-  function formatDiff(targetAmount, baseAmount, currency, locale = 'fr-FR') {
+  function formatDiff(
+    targetAmount,
+    baseAmount,
+    currency,
+    locale = 'fr-FR',
+    sameLabel = 'Identique'
+  ) {
     if (
       typeof targetAmount !== 'number' ||
       !Number.isFinite(targetAmount) ||
@@ -58,7 +64,7 @@
     const absDiff = Math.abs(diff);
 
     if (absDiff < 0.01) {
-      return { text: 'Identique', percent: 0, direction: 'same', diffAmount: 0 };
+      return { text: sameLabel, percent: 0, direction: 'same', diffAmount: 0 };
     }
 
     const sign = diff < 0 ? '-' : '+';

@@ -44,6 +44,7 @@
           ? raw.cacheTtlMinutes
           : DEFAULT_SETTINGS.cacheTtlMinutes,
       location: typeof raw.location === 'string' ? raw.location : DEFAULT_SETTINGS.location,
+      language: typeof raw.language === 'string' ? raw.language : DEFAULT_SETTINGS.language,
       enableEcommerce:
         typeof raw.enableEcommerce === 'boolean'
           ? raw.enableEcommerce
@@ -202,7 +203,7 @@
           shipping: null,
           prime: false,
           url,
-          errorMessage: isTimeout ? 'Délai dépassé' : 'Erreur réseau',
+          errorCode: isTimeout ? 'timeout' : 'network',
           fetchedAt: Date.now()
         };
       } finally {
@@ -257,7 +258,7 @@
           searchUrl,
           matchedTitle: null,
           shipping: null,
-          errorMessage: isTimeout ? 'Délai dépassé' : 'Erreur réseau',
+          errorCode: isTimeout ? 'timeout' : 'network',
           fetchedAt: Date.now()
         };
       } finally {

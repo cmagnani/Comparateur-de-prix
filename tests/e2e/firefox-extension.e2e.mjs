@@ -294,7 +294,7 @@ function startMockServer() {
   });
 }
 
-async function createTempExtensionWithLocalhost(baseUrl) {
+async function createTempExtensionWithLocalhost(baseUrl, language = 'fr') {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'apc-ext-test-'));
   await fs.cp(EXTENSION_DIR, tmpDir, { recursive: true });
 
@@ -324,6 +324,7 @@ async function createTempExtensionWithLocalhost(baseUrl) {
     (async () => {
       const ext = globalThis.browser || globalThis.chrome;
       await ext.storage.local.set({
+        apcSettings: { language: ${JSON.stringify(language)} },
         apcTestOverrides: ${JSON.stringify(overrides)},
         apcFxCache: {
           rates: { EUR: 1, GBP: 0.85, USD: 1.08, PLN: 4.3, SEK: 11.4, CAD: 1.48 },
@@ -500,11 +501,50 @@ async function runMockE2E() {
     }, 10000);
 
     assert.equal(searchCardState.pill, 'B09CARD002');
-    console.log('Suite A passed!');
+    console.log('Suite A1 (FR) passed!');
   } finally {
     await driver.quit();
-    server.close();
     await fs.rm(tempExtDir, { recursive: true, force: true });
+  }
+
+  console.log('=== Suite A2: English (i18n) UI E2E ===');
+  const tempEnDir = await createTempExtensionWithLocalhost(baseUrl, 'en');
+  const enDriver = await createFirefoxDriver();
+  try {
+    await enDriver.installAddon(tempEnDir, true);
+    await new Promise((r) => setTimeout(r, 500));
+
+    await enDriver.get(`${baseUrl}/fr/dp/B09TEST123`);
+    const enPriceEl = await enDriver.wait(until.elementLocated(By.id('fr-main-price')), 5000);
+    await enDriver.actions({ async: true }).move({ origin: enPriceEl }).perform();
+
+    const enState = await enDriver.wait(() => readPopoverState(enDriver, 14), 10000);
+    const uiLabels = await enDriver.executeScript(`
+      const sr = document.getElementById('apc-hover-host').shadowRoot;
+      return {
+        headerTitle: sr.querySelector('.apc-title')?.textContent,
+        locLabel: sr.querySelector('.apc-loc-label')?.textContent,
+        otherFilter: sr.querySelector('button[data-filter="ecommerce"]')?.textContent
+      };
+    `);
+
+    assert.equal(uiLabels.headerTitle, 'Price Comparator');
+    assert.equal(uiLabels.locLabel, 'Location:');
+    assert.equal(uiLabels.otherFilter, 'Other sites');
+    assert.match(enState.caption, /^Comparison across 14 sites/);
+    assert.match(enState.rows[0].status, /Best price/);
+    assert.ok(enState.rows.some((r) => r.status.includes('Current site')));
+    assert.ok(enState.rows.some((r) => r.status.includes('See on site')));
+
+    const enShot = await enDriver.takeScreenshot();
+    const enShotPath = path.join(ARTIFACTS_DIR, 'e2e-hover-i18n-en.png');
+    await fs.writeFile(enShotPath, enShot, 'base64');
+    console.log('Saved EN i18n screenshot:', enShotPath);
+    console.log('Suite A2 (EN i18n) passed!');
+  } finally {
+    await enDriver.quit();
+    server.close();
+    await fs.rm(tempEnDir, { recursive: true, force: true });
   }
 }
 

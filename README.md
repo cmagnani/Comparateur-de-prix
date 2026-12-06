@@ -1,4 +1,4 @@
-# Comparateur de prix — Extension Firefox (v1.1.0)
+# Comparateur de prix — Extension Firefox (v1.2.0)
 
 [English](./README.EN.MD)
 
@@ -6,6 +6,7 @@ Extension Firefox (Manifest V3) permettant de comparer instantanément les prix 
 
 ## Fonctionnalités
 
+- **Interface multilingue (5 langues)** : Français, Anglais, Allemand, Espagnol et Italien — détection automatique de la langue de Firefox (`_locales/`) et sélecteur de langue instantané dans le popup.
 - **Comparaison au survol** : passez la souris sur le prix d'une fiche produit ou d'une carte de recherche Amazon pour afficher un tableau comparatif flottant (isolé en Shadow DOM via l'API native `popover`).
 - **11 places de marché Amazon** : France (`.fr`), Allemagne (`.de`), Italie (`.it`), Espagne (`.es`), Belgique (`.com.be`), Pays-Bas (`.nl`), Royaume-Uni (`.co.uk`), Pologne (`.pl`), Suède (`.se`), États-Unis (`.com`) et Canada (`.ca`).
 - **Autres sites e-commerce par localisation** : 38 enseignes réparties sur 9 régions (ex. Fnac, Boulanger, Darty, Cdiscount, LDLC, Rakuten, Idealo en France ; MediaMarkt, Saturn, Otto, Cyberport en Allemagne ; Coolblue, Bol.com en Belgique/Pays-Bas ; PcComponentes, El Corte Inglés en Espagne ; Unieuro, MediaWorld en Italie ; Argos, Currys au Royaume-Uni ; Walmart, Best Buy, Target, Newegg aux États-Unis/Canada).
@@ -17,7 +18,7 @@ Extension Firefox (Manifest V3) permettant de comparer instantanément les prix 
 ## Installation dans Firefox
 
 ### Option 1 : Depuis la Release GitHub
-1. Téléchargez `amazon_price_compare-1.1.0.zip` depuis la page **Releases** du dépôt.
+1. Téléchargez `amazon_e-commerce_price_compare-1.2.0.zip` depuis la page **Releases** du dépôt.
 2. Décompressez l'archive (ou chargez le `.zip` directement dans Firefox Developer Edition / Nightly).
 3. Ouvrez `about:debugging#/runtime/this-firefox` dans Firefox.
 4. Cliquez sur **Charger un module complémentaire temporaire…** et sélectionnez le fichier `manifest.json` (ou le `.zip`).

@@ -64,7 +64,7 @@ test('parseAmazonProductHtml ignores strikethrough price and extracts modern cor
   const res = parseAmazonProductHtml(html, { currency: 'EUR' }, 200);
   assert.equal(res.status, 'ok');
   assert.equal(res.price, 109.9);
-  assert.equal(res.shipping, 'Livraison gratuite');
+  assert.equal(res.shipping, 'free');
 });
 
 test('parseAmazonProductHtml supports hidden input and JSON-LD fallbacks', () => {

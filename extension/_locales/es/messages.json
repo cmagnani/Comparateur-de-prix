@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Comparador de precios Amazon y e-commerce"
+  },
+  "extDescription": {
+    "message": "Compara precios en Amazon y otras tiendas online por ubicación al pasar el cursor sobre el precio."
+  }
+}

@@ -148,7 +148,7 @@
     if (!text) return null;
     const normalized = text.replace(/\s+/g, ' ').trim();
     if (FREE_SHIPPING_PATTERNS.some((re) => re.test(normalized))) {
-      return 'Livraison gratuite';
+      return 'free';
     }
     const priceMatch = normalized.match(/(?:€|£|\$|EUR|GBP|USD|zł|kr)\s*\d+[\d.,]*|\d+[\d.,]*\s*(?:€|£|\$|EUR|GBP|USD|zł|kr)/i);
     if (priceMatch) {

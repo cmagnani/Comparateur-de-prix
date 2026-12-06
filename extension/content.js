@@ -16,7 +16,11 @@
     parsePriceString,
     LOCATIONS,
     getLocationById,
-    resolveLocation
+    resolveLocation,
+    getBrowserUiLanguage,
+    resolveLanguage,
+    getLocaleForLanguage,
+    t
   } = globalThis.AmazonPriceCompare;
 
   function resolveCurrentSite() {
@@ -58,6 +62,7 @@
   let activeQuery = '';
   let activeEffectiveLocation = resolveLocation(DEFAULT_SETTINGS.location, currentSite.id);
   let activeSourceFilter = 'all';
+  let activeLang = resolveLanguage(DEFAULT_SETTINGS.language, getBrowserUiLanguage());
 
   let amazonResults = new Map();
   let retailerResults = new Map();
@@ -76,12 +81,49 @@
   let shadowHost = null;
   let shadowRoot = null;
   let popoverEl = null;
+  let headerTitleEl = null;
   let captionEl = null;
   let tbodyEl = null;
   let footnoteEl = null;
   let refreshBtn = null;
+  let closeBtnEl = null;
+  let locLabelEl = null;
   let locationSelectEl = null;
+  let filterGroupEl = null;
+  let colHeaderEls = [];
   let filterButtons = new Map();
+
+  function refreshActiveLanguage() {
+    activeLang = resolveLanguage(settings.language, getBrowserUiLanguage());
+  }
+
+  function applyOverlayLanguage() {
+    if (!shadowRoot) return;
+    if (headerTitleEl) headerTitleEl.textContent = t('appTitle', activeLang);
+    if (refreshBtn) {
+      refreshBtn.textContent = t('refreshBtn', activeLang);
+      refreshBtn.title = t('refreshTitle', activeLang);
+    }
+    if (closeBtnEl) closeBtnEl.setAttribute('aria-label', t('closeAria', activeLang));
+    if (locLabelEl) locLabelEl.textContent = t('locationLabel', activeLang);
+    if (locationSelectEl) {
+      for (const opt of locationSelectEl.options) {
+        const loc = getLocationById(opt.value);
+        if (loc) {
+          opt.textContent = `${loc.flag} ${t(`loc_${loc.id}`, activeLang)}`;
+        }
+      }
+    }
+    if (filterGroupEl) filterGroupEl.setAttribute('aria-label', t('filterAria', activeLang));
+    const filterKeyMap = { all: 'filterAll', amazon: 'filterAmazon', ecommerce: 'filterOther' };
+    for (const [id, btn] of filterButtons.entries()) {
+      btn.textContent = t(filterKeyMap[id], activeLang);
+    }
+    const colKeys = ['colSite', 'colPrice', 'colDiff', 'colStatus'];
+    for (let i = 0; i < colHeaderEls.length; i += 1) {
+      if (colHeaderEls[i]) colHeaderEls[i].textContent = t(colKeys[i], activeLang);
+    }
+  }
 
   function loadInitialSettings() {
     ext.storage.local
@@ -93,8 +135,10 @@
         if (stored && stored.apcTestOverrides) {
           testOverrides = stored.apcTestOverrides;
         }
+        refreshActiveLanguage();
         injectHintStyle();
         syncLocationSelect();
+        applyOverlayLanguage();
       })
       .catch(() => {});
   }
@@ -103,10 +147,14 @@
     if (areaName !== 'local') return;
     if (changes.apcSettings) {
       settings = Object.assign({}, DEFAULT_SETTINGS, changes.apcSettings.newValue || {});
+      refreshActiveLanguage();
       injectHintStyle();
       syncLocationSelect();
+      applyOverlayLanguage();
       if (!settings.enabled && isPopoverOpen) {
         closePopover();
+      } else if (isPopoverOpen && activeAsin) {
+        renderTable();
       }
     }
     if (changes.apcTestOverrides) {
@@ -612,15 +660,15 @@
     dot.className = 'apc-brand-dot';
     dot.setAttribute('aria-hidden', 'true');
 
-    const title = document.createElement('span');
-    title.className = 'apc-title';
-    title.textContent = 'Comparateur de prix';
+    headerTitleEl = document.createElement('span');
+    headerTitleEl.className = 'apc-title';
+    headerTitleEl.textContent = t('appTitle', activeLang);
 
     const asinPill = document.createElement('span');
     asinPill.className = 'apc-asin-pill';
     asinPill.id = 'apc-asin-pill';
 
-    titleGroup.append(dot, title, asinPill);
+    titleGroup.append(dot, headerTitleEl, asinPill);
 
     const actions = document.createElement('div');
     actions.className = 'apc-actions';
@@ -628,20 +676,20 @@
     refreshBtn = document.createElement('button');
     refreshBtn.type = 'button';
     refreshBtn.className = 'apc-btn';
-    refreshBtn.textContent = '↻ Actualiser';
-    refreshBtn.title = 'Forcer la mise à jour des prix';
+    refreshBtn.textContent = t('refreshBtn', activeLang);
+    refreshBtn.title = t('refreshTitle', activeLang);
     refreshBtn.addEventListener('click', () => {
       if (activeAsin) startCompare(activeAsin, activeCurrentPrice, activeProductInfo, true);
     });
 
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'apc-btn';
-    closeBtn.textContent = '✕';
-    closeBtn.setAttribute('aria-label', 'Fermer le comparateur');
-    closeBtn.addEventListener('click', () => closePopover());
+    closeBtnEl = document.createElement('button');
+    closeBtnEl.type = 'button';
+    closeBtnEl.className = 'apc-btn';
+    closeBtnEl.textContent = '✕';
+    closeBtnEl.setAttribute('aria-label', t('closeAria', activeLang));
+    closeBtnEl.addEventListener('click', () => closePopover());
 
-    actions.append(refreshBtn, closeBtn);
+    actions.append(refreshBtn, closeBtnEl);
     header.append(titleGroup, actions);
 
     // Controls bar: location dropdown + source filter pills
@@ -651,10 +699,10 @@
     const locWrap = document.createElement('div');
     locWrap.className = 'apc-loc-wrap';
 
-    const locLabel = document.createElement('label');
-    locLabel.className = 'apc-loc-label';
-    locLabel.setAttribute('for', 'apc-location-select');
-    locLabel.textContent = 'Localisation :';
+    locLabelEl = document.createElement('label');
+    locLabelEl.className = 'apc-loc-label';
+    locLabelEl.setAttribute('for', 'apc-location-select');
+    locLabelEl.textContent = t('locationLabel', activeLang);
 
     locationSelectEl = document.createElement('select');
     locationSelectEl.id = 'apc-location-select';
@@ -662,7 +710,7 @@
     for (const loc of LOCATIONS) {
       const opt = document.createElement('option');
       opt.value = loc.id;
-      opt.textContent = `${loc.flag} ${loc.label}`;
+      opt.textContent = `${loc.flag} ${t(`loc_${loc.id}`, activeLang)}`;
       locationSelectEl.appendChild(opt);
     }
     syncLocationSelect();
@@ -693,18 +741,18 @@
       }
     });
 
-    locWrap.append(locLabel, locationSelectEl);
+    locWrap.append(locLabelEl, locationSelectEl);
 
-    const filterGroup = document.createElement('div');
-    filterGroup.className = 'apc-filter-group';
-    filterGroup.setAttribute('role', 'tablist');
-    filterGroup.setAttribute('aria-label', 'Filtrer par source');
+    filterGroupEl = document.createElement('div');
+    filterGroupEl.className = 'apc-filter-group';
+    filterGroupEl.setAttribute('role', 'tablist');
+    filterGroupEl.setAttribute('aria-label', t('filterAria', activeLang));
 
     filterButtons.clear();
-    for (const [filterId, filterLabel] of [
-      ['all', 'Tous'],
-      ['amazon', 'Amazon'],
-      ['ecommerce', 'Autres sites']
+    for (const [filterId, filterKey] of [
+      ['all', 'filterAll'],
+      ['amazon', 'filterAmazon'],
+      ['ecommerce', 'filterOther']
     ]) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -712,7 +760,7 @@
       btn.dataset.filter = filterId;
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', filterId === activeSourceFilter ? 'true' : 'false');
-      btn.textContent = filterLabel;
+      btn.textContent = t(filterKey, activeLang);
       btn.addEventListener('click', () => {
         activeSourceFilter = filterId;
         for (const [id, b] of filterButtons.entries()) {
@@ -721,10 +769,10 @@
         renderTable();
       });
       filterButtons.set(filterId, btn);
-      filterGroup.appendChild(btn);
+      filterGroupEl.appendChild(btn);
     }
 
-    controlsBar.append(locWrap, filterGroup);
+    controlsBar.append(locWrap, filterGroupEl);
 
     const wrapper = document.createElement('div');
     wrapper.className = 'table-wrapper';
@@ -739,10 +787,12 @@
 
     const thead = document.createElement('thead');
     const headRow = document.createElement('tr');
-    for (const colLabel of ['Site', 'Prix', 'Écart', 'Statut']) {
+    colHeaderEls = [];
+    for (const colKey of ['colSite', 'colPrice', 'colDiff', 'colStatus']) {
       const th = document.createElement('th');
       th.scope = 'col';
-      th.textContent = colLabel;
+      th.textContent = t(colKey, activeLang);
+      colHeaderEls.push(th);
       headRow.appendChild(th);
     }
     thead.appendChild(headRow);
@@ -999,13 +1049,24 @@
     if (pill) pill.textContent = activeAsin || '';
 
     const locObj = getLocationById(activeEffectiveLocation);
-    const locText = locObj ? `${locObj.flag} ${locObj.label}` : activeEffectiveLocation;
+    const locText = locObj
+      ? `${locObj.flag} ${t(`loc_${locObj.id}`, activeLang)}`
+      : activeEffectiveLocation;
 
     const totalTargets = targetAmazonSites.length + targetRetailers.length;
     const loadedCount = amazonResults.size + retailerResults.size;
     captionEl.textContent = isLoading
-      ? `Comparaison pour ${activeAsin} (${loadedCount}/${totalTargets} sites · ${locText})…`
-      : `Comparaison sur ${totalTargets + 1} sites (ASIN ${activeAsin} · E-commerce : ${locText})`;
+      ? t('captionLoading', activeLang, {
+          asin: activeAsin,
+          loaded: loadedCount,
+          total: totalTargets,
+          location: locText
+        })
+      : t('captionLoaded', activeLang, {
+          count: totalTargets + 1,
+          asin: activeAsin,
+          location: locText
+        });
 
     const rows = [];
 
@@ -1059,6 +1120,7 @@
             convertedPrice,
             shipping: res.shipping,
             subtitle: null,
+            errorCode: res.errorCode,
             errorMessage: res.errorMessage,
             loading: false
           });
@@ -1095,6 +1157,7 @@
             convertedPrice,
             shipping: res.shipping,
             subtitle: res.matchedTitle || retMeta.host,
+            errorCode: res.errorCode,
             errorMessage: res.errorMessage,
             loading: false
           });
@@ -1140,8 +1203,8 @@
       emptyTd.colSpan = 4;
       emptyTd.textContent =
         activeSourceFilter === 'ecommerce'
-          ? 'Aucun site e-commerce actif ou titre produit introuvable.'
-          : 'Aucun résultat à afficher.';
+          ? t('emptyEcommerce', activeLang)
+          : t('emptyDefault', activeLang);
       emptyTr.appendChild(emptyTd);
       frag.appendChild(emptyTr);
     }
@@ -1193,10 +1256,11 @@
       // Column 2: Price
       const tdPrice = document.createElement('td');
       tdPrice.className = 'price-cell';
+      const uiLocale = getLocaleForLanguage(activeLang);
       if (row.loading) {
         const sk = document.createElement('span');
         sk.className = 'skeleton';
-        sk.setAttribute('aria-label', 'Chargement');
+        sk.setAttribute('aria-label', t('loading', activeLang));
         tdPrice.appendChild(sk);
       } else if (row.status === 'ok' && row.price !== null) {
         const mainSpan = document.createElement('span');
@@ -1204,7 +1268,7 @@
         mainSpan.textContent = formatPrice(
           row.price,
           row.site.currency,
-          row.site.locale || 'fr-FR'
+          row.site.locale || uiLocale
         );
         tdPrice.appendChild(mainSpan);
 
@@ -1219,7 +1283,7 @@
           convSpan.textContent = `≈ ${formatPrice(
             row.convertedPrice,
             currentSite.currency,
-            currentSite.locale || 'fr-FR'
+            currentSite.locale || uiLocale
           )}`;
           tdPrice.appendChild(convSpan);
         }
@@ -1233,7 +1297,7 @@
         tdDiff.textContent = '…';
       } else if (row.isCurrent) {
         tdDiff.className = 'diff-same';
-        tdDiff.textContent = 'Référence';
+        tdDiff.textContent = t('reference', activeLang);
       } else if (
         row.status === 'ok' &&
         row.convertedPrice !== null &&
@@ -1243,7 +1307,8 @@
           row.convertedPrice,
           activeCurrentPrice,
           currentSite.currency,
-          currentSite.locale || 'fr-FR'
+          currentSite.locale || uiLocale,
+          t('samePrice', activeLang)
         );
         tdDiff.textContent = diff.text;
         tdDiff.className =
@@ -1264,7 +1329,8 @@
         actionLink.href = row.url;
         actionLink.target = '_blank';
         actionLink.rel = 'noopener noreferrer';
-        actionLink.textContent = row.status === 'blocked' ? 'Voir sur le site ↗' : 'Rechercher ↗';
+        actionLink.textContent =
+          row.status === 'blocked' ? t('seeOnSite', activeLang) : t('searchOnSite', activeLang);
         tdStatus.appendChild(actionLink);
       } else {
         const badge = document.createElement('span');
@@ -1272,31 +1338,36 @@
 
         if (row.loading) {
           badge.classList.add('badge-unavailable');
-          badge.textContent = 'Recherche…';
+          badge.textContent = t('searching', activeLang);
         } else if (row.isCurrent && isBest) {
           badge.classList.add('badge-best');
-          badge.textContent = 'Actuel · Meilleur';
+          badge.textContent = t('currentBest', activeLang);
         } else if (row.isCurrent) {
           badge.classList.add('badge-current');
-          badge.textContent = 'Site actuel';
+          badge.textContent = t('currentSite', activeLang);
         } else if (isBest) {
           badge.classList.add('badge-best');
-          badge.textContent = 'Meilleur prix';
+          badge.textContent = t('bestPrice', activeLang);
         } else if (row.status === 'ok') {
           badge.classList.add('badge-ok');
-          badge.textContent = 'Disponible';
+          badge.textContent = t('available', activeLang);
         } else if (row.status === 'unavailable') {
           badge.classList.add('badge-unavailable');
-          badge.textContent = 'Indisponible';
+          badge.textContent = t('unavailable', activeLang);
         } else if (row.status === 'not_found') {
           badge.classList.add('badge-unavailable');
-          badge.textContent = 'Non vendu';
+          badge.textContent = t('notSold', activeLang);
         } else if (row.status === 'captcha') {
           badge.classList.add('badge-warn');
-          badge.textContent = 'Vérifier sur le site';
+          badge.textContent = t('verifyOnSite', activeLang);
         } else {
           badge.classList.add('badge-warn');
-          badge.textContent = row.errorMessage || 'Erreur';
+          badge.textContent =
+            row.errorCode === 'timeout'
+              ? t('errorTimeout', activeLang)
+              : row.errorCode === 'network'
+                ? t('errorNetwork', activeLang)
+                : row.errorMessage || t('errorGeneric', activeLang);
         }
         tdStatus.appendChild(badge);
       }
@@ -1304,7 +1375,8 @@
       if (row.shipping) {
         const shipSpan = document.createElement('span');
         shipSpan.className = 'shipping-sub';
-        shipSpan.textContent = row.shipping;
+        shipSpan.textContent =
+          row.shipping === 'free' ? t('freeShipping', activeLang) : row.shipping;
         tdStatus.appendChild(shipSpan);
       }
 
@@ -1314,8 +1386,12 @@
 
     tbodyEl.replaceChildren(frag);
 
-    const queryNote = activeQuery ? `Recherche : « ${activeQuery} »` : 'Hors frais de port éventuels';
-    const fxNote = hasForeignConversion ? ` · Conversion vers ${currentSite.currency}` : '';
+    const queryNote = activeQuery
+      ? t('footerSearch', activeLang, { query: activeQuery })
+      : t('footerShippingDisclaimer', activeLang);
+    const fxNote = hasForeignConversion
+      ? t('footerFxConversion', activeLang, { currency: currentSite.currency })
+      : '';
     footnoteEl.textContent = `${queryNote}${fxNote}`;
 
     if (activeAnchorEl && isPopoverOpen) {
@@ -1364,7 +1440,9 @@
         if (msg.rates) fxRates = msg.rates;
         if (msg.settings) {
           settings = Object.assign({}, DEFAULT_SETTINGS, msg.settings);
+          refreshActiveLanguage();
           syncLocationSelect();
+          applyOverlayLanguage();
         }
         renderTable();
       } else if (msg.type === 'SITE_RESULT') {

@@ -120,6 +120,7 @@
     convertCurrency: true,
     cacheTtlMinutes: 15,
     location: 'auto',
+    language: 'auto',
     enableEcommerce: true,
     disabledRetailers: []
   };

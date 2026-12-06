@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,60 +12,65 @@
       <div class="brand">
         <img src="icons/icon-48.png" alt="" width="24" height="24">
         <div>
-          <h1>Amazon Price Compare</h1>
-          <p class="subtitle">Amazon &amp; autres sites e-commerce</p>
+          <h1 data-i18n="popupTitle">Amazon Price Compare</h1>
+          <p class="subtitle" data-i18n="popupSubtitle">Amazon &amp; regional e-commerce</p>
         </div>
       </div>
-      <label class="switch" title="Activer ou désactiver l'extension">
-        <input type="checkbox" id="toggle-enabled" aria-label="Activer le comparateur">
+      <label class="switch" data-i18n-title="toggleEnableTitle" title="Enable or disable extension">
+        <input type="checkbox" id="toggle-enabled" data-i18n-aria="toggleEnableAria" aria-label="Enable price comparator">
         <span class="slider"></span>
       </label>
     </header>
 
-    <section class="section">
-      <div class="section-head">
-        <label for="select-location" class="section-title">Localisation des sites</label>
+    <section class="section split-controls">
+      <div class="control-col">
+        <label for="select-language" class="section-title" data-i18n="langSectionTitle">Language</label>
+        <select id="select-language" class="location-select"></select>
       </div>
-      <select id="select-location" class="location-select"></select>
-      <p id="location-hint" class="hint-text"></p>
+      <div class="control-col">
+        <label for="select-location" class="section-title" data-i18n="locationSectionTitle">Site location</label>
+        <select id="select-location" class="location-select"></select>
+      </div>
+      <p id="location-hint" class="hint-text full-span"></p>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2>Sites Amazon comparés</h2>
-        <button type="button" id="btn-reset-sites" class="link-btn">Défaut</button>
+        <h2 data-i18n="amazonSitesTitle">Amazon marketplaces</h2>
+        <button type="button" id="btn-reset-sites" class="link-btn" data-i18n="resetDefault">Default</button>
       </div>
-      <div id="sites-grid" class="sites-grid" role="group" aria-label="Sites Amazon à comparer"></div>
+      <div id="sites-grid" class="sites-grid" role="group" data-i18n-aria="amazonSitesAria" aria-label="Amazon marketplaces to compare"></div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2>Autres sites e-commerce</h2>
+        <h2 data-i18n="ecommerceSectionTitle">Other e-commerce sites</h2>
       </div>
       <label class="option-row ecommerce-master">
         <input type="checkbox" id="toggle-ecommerce">
-        <span>Comparer avec d'autres sites e-commerce</span>
+        <span data-i18n="ecommerceToggle">Compare with other e-commerce sites</span>
       </label>
-      <div id="retailers-grid" class="sites-grid" role="group" aria-label="Autres sites e-commerce"></div>
+      <div id="retailers-grid" class="sites-grid" role="group" data-i18n-aria="ecommerceAria" aria-label="Other e-commerce sites"></div>
     </section>
 
     <section class="section">
       <label class="option-row">
         <input type="checkbox" id="toggle-currency">
-        <span>Convertir les devises vers celle du site actuel</span>
+        <span data-i18n="currencyToggle">Convert currencies to current site currency</span>
       </label>
     </section>
 
     <section class="section cache-row">
-      <span id="cache-status" class="cache-status">Cache : …</span>
-      <button type="button" id="btn-clear-cache" class="secondary-btn">Vider le cache</button>
+      <span id="cache-status" class="cache-status" data-i18n="cacheLoading">Cache: …</span>
+      <button type="button" id="btn-clear-cache" class="secondary-btn" data-i18n="clearCacheBtn">Clear cache</button>
     </section>
 
-    <footer class="footer">
-      Survolez n'importe quel prix sur Amazon pour afficher le comparatif multi-sites.
+    <footer class="footer" data-i18n="popupFooter">
+      Hover over any price on Amazon to view the multi-site comparison.
     </footer>
   </main>
 
+  <script src="shared/i18n.js"></script>
   <script src="shared/sites.js"></script>
   <script src="shared/retailers.js"></script>
   <script src="popup.js"></script>

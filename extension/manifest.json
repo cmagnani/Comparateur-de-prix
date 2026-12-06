@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Amazon Price Compare",
-  "version": "1.1.0",
-  "description": "Comparez les prix sur Amazon et d'autres sites e-commerce par localisation en survolant un prix.",
+  "name": "__MSG_extName__",
+  "version": "1.2.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "icons": {
     "48": "icons/icon-48.png",
     "96": "icons/icon-96.png"
@@ -72,6 +73,7 @@
   ],
   "background": {
     "scripts": [
+      "shared/i18n.js",
       "shared/sites.js",
       "shared/currency.js",
       "shared/parser.js",
@@ -96,6 +98,7 @@
         "https://www.amazon.ca/*"
       ],
       "js": [
+        "shared/i18n.js",
         "shared/sites.js",
         "shared/currency.js",
         "shared/parser.js",
@@ -108,7 +111,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Amazon Price Compare",
+    "default_title": "__MSG_extName__",
     "default_icon": {
       "48": "icons/icon-48.png",
       "96": "icons/icon-96.png"

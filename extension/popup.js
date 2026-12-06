@@ -7,10 +7,15 @@
     DEFAULT_SETTINGS,
     LOCATIONS,
     getLocationById,
-    getRetailersByLocation
+    getRetailersByLocation,
+    SUPPORTED_LANGUAGES,
+    getBrowserUiLanguage,
+    resolveLanguage,
+    t
   } = globalThis.AmazonPriceCompare;
 
   const toggleEnabledEl = document.getElementById('toggle-enabled');
+  const selectLanguageEl = document.getElementById('select-language');
   const selectLocationEl = document.getElementById('select-location');
   const locationHintEl = document.getElementById('location-hint');
   const toggleEcommerceEl = document.getElementById('toggle-ecommerce');
@@ -22,6 +27,11 @@
   const cacheStatusEl = document.getElementById('cache-status');
 
   let currentSettings = Object.assign({}, DEFAULT_SETTINGS);
+  let lastCacheCount = null;
+
+  function activeLang() {
+    return resolveLanguage(currentSettings.language, getBrowserUiLanguage());
+  }
 
   async function saveSettings() {
     await ext.runtime.sendMessage({
@@ -30,12 +40,26 @@
     });
   }
 
+  function renderLanguageOptions() {
+    const lang = activeLang();
+    const frag = document.createDocumentFragment();
+    for (const item of SUPPORTED_LANGUAGES) {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = item.labelKey ? t(item.labelKey, lang) : item.nativeName;
+      frag.appendChild(opt);
+    }
+    selectLanguageEl.replaceChildren(frag);
+    selectLanguageEl.value = currentSettings.language || 'auto';
+  }
+
   function renderLocationOptions() {
+    const lang = activeLang();
     const frag = document.createDocumentFragment();
     for (const loc of LOCATIONS) {
       const opt = document.createElement('option');
       opt.value = loc.id;
-      opt.textContent = `${loc.flag} ${loc.label}`;
+      opt.textContent = `${loc.flag} ${t(`loc_${loc.id}`, lang)}`;
       frag.appendChild(opt);
     }
     selectLocationEl.replaceChildren(frag);
@@ -44,16 +68,47 @@
   }
 
   function updateLocationHint() {
+    const lang = activeLang();
     const loc = currentSettings.location || 'auto';
     if (loc === 'auto') {
-      locationHintEl.textContent =
-        "Aperçu France ci-dessous — s'adapte automatiquement au site Amazon visité.";
+      locationHintEl.textContent = t('locationHintAuto', lang);
     } else {
       const info = getLocationById(loc);
-      locationHintEl.textContent = info
-        ? `Sites e-commerce affichés pour : ${info.flag} ${info.label}.`
-        : '';
+      const locName = info ? `${info.flag} ${t(`loc_${info.id}`, lang)}` : loc;
+      locationHintEl.textContent = t('locationHintSelected', lang, { location: locName });
     }
+  }
+
+  function renderCacheText() {
+    const lang = activeLang();
+    if (lastCacheCount === null) {
+      cacheStatusEl.textContent = t('cacheUnavailable', lang);
+      return;
+    }
+    const key = lastCacheCount === 1 ? 'cacheCountSingular' : 'cacheCountPlural';
+    cacheStatusEl.textContent = t(key, lang, { count: lastCacheCount });
+  }
+
+  function applyPopupI18n() {
+    const lang = activeLang();
+    document.documentElement.lang = lang;
+
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key, lang);
+    }
+    for (const el of document.querySelectorAll('[data-i18n-aria]')) {
+      const key = el.getAttribute('data-i18n-aria');
+      if (key) el.setAttribute('aria-label', t(key, lang));
+    }
+    for (const el of document.querySelectorAll('[data-i18n-title]')) {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) el.setAttribute('title', t(key, lang));
+    }
+
+    renderLanguageOptions();
+    renderLocationOptions();
+    if (lastCacheCount !== null) renderCacheText();
   }
 
   function renderSites() {
@@ -148,11 +203,11 @@
   async function refreshCacheStats() {
     try {
       const stats = await ext.runtime.sendMessage({ type: 'GET_CACHE_STATS' });
-      const count = stats && typeof stats.count === 'number' ? stats.count : 0;
-      cacheStatusEl.textContent = `Cache : ${count} prix mémorisé${count > 1 ? 's' : ''}`;
+      lastCacheCount = stats && typeof stats.count === 'number' ? stats.count : 0;
     } catch (_err) {
-      cacheStatusEl.textContent = 'Cache : indisponible';
+      lastCacheCount = null;
     }
+    renderCacheText();
   }
 
   async function init() {
@@ -168,13 +223,20 @@
     toggleEnabledEl.checked = Boolean(currentSettings.enabled);
     toggleEcommerceEl.checked = Boolean(currentSettings.enableEcommerce);
     toggleCurrencyEl.checked = Boolean(currentSettings.convertCurrency);
-    renderLocationOptions();
+
+    applyPopupI18n();
     renderSites();
     renderRetailers();
     await refreshCacheStats();
 
     toggleEnabledEl.addEventListener('change', async () => {
       currentSettings.enabled = toggleEnabledEl.checked;
+      await saveSettings();
+    });
+
+    selectLanguageEl.addEventListener('change', async () => {
+      currentSettings.language = selectLanguageEl.value || 'auto';
+      applyPopupI18n();
       await saveSettings();
     });
 
@@ -205,9 +267,9 @@
     clearCacheBtn.addEventListener('click', async () => {
       await ext.runtime.sendMessage({ type: 'CLEAR_CACHE' });
       await refreshCacheStats();
-      clearCacheBtn.textContent = 'Vidé ✓';
+      clearCacheBtn.textContent = t('cacheCleared', activeLang());
       setTimeout(() => {
-        clearCacheBtn.textContent = 'Vider le cache';
+        clearCacheBtn.textContent = t('clearCacheBtn', activeLang());
       }, 1200);
     });
   }
