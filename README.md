@@ -1,5 +1,7 @@
 # Comparateur de prix — Extension Firefox (v1.1.0)
 
+[English](./README.EN.MD)
+
 Extension Firefox (Manifest V3) permettant de comparer instantanément les prix d'un produit sur **11 sites Amazon** et **38 enseignes e-commerce régionales** en survolant simplement son prix sur Amazon.
 
 ## Fonctionnalités
