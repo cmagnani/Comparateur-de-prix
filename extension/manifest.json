@@ -1,0 +1,117 @@
+{
+  "manifest_version": 3,
+  "name": "Amazon Price Compare",
+  "version": "1.1.0",
+  "description": "Comparez les prix sur Amazon et d'autres sites e-commerce par localisation en survolant un prix.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "amazon-price-compare@compare-amazon.local",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.amazon.fr/*",
+    "https://www.amazon.de/*",
+    "https://www.amazon.it/*",
+    "https://www.amazon.es/*",
+    "https://www.amazon.com.be/*",
+    "https://www.amazon.nl/*",
+    "https://www.amazon.co.uk/*",
+    "https://www.amazon.pl/*",
+    "https://www.amazon.se/*",
+    "https://www.amazon.com/*",
+    "https://www.amazon.ca/*",
+    "https://api.frankfurter.app/*",
+    "https://www.fnac.com/*",
+    "https://www.cdiscount.com/*",
+    "https://www.boulanger.com/*",
+    "https://www.darty.com/*",
+    "https://www.ldlc.com/*",
+    "https://fr.shopping.rakuten.com/*",
+    "https://www.idealo.fr/*",
+    "https://www.mediamarkt.de/*",
+    "https://www.saturn.de/*",
+    "https://www.otto.de/*",
+    "https://www.cyberport.de/*",
+    "https://www.idealo.de/*",
+    "https://www.coolblue.be/*",
+    "https://www.bol.com/*",
+    "https://www.fr.fnac.be/*",
+    "https://www.mediamarkt.be/*",
+    "https://www.pccomponentes.com/*",
+    "https://www.mediamarkt.es/*",
+    "https://www.elcorteingles.es/*",
+    "https://www.fnac.es/*",
+    "https://www.unieuro.it/*",
+    "https://www.mediaworld.it/*",
+    "https://www.eprice.it/*",
+    "https://www.idealo.it/*",
+    "https://www.coolblue.nl/*",
+    "https://www.mediamarkt.nl/*",
+    "https://www.argos.co.uk/*",
+    "https://www.currys.co.uk/*",
+    "https://www.johnlewis.com/*",
+    "https://www.very.co.uk/*",
+    "https://www.walmart.com/*",
+    "https://www.bestbuy.com/*",
+    "https://www.target.com/*",
+    "https://www.newegg.com/*",
+    "https://www.bestbuy.ca/*",
+    "https://www.walmart.ca/*",
+    "https://www.newegg.ca/*"
+  ],
+  "background": {
+    "scripts": [
+      "shared/sites.js",
+      "shared/currency.js",
+      "shared/parser.js",
+      "shared/retailers.js",
+      "shared/retailer-parser.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.fr/*",
+        "https://www.amazon.de/*",
+        "https://www.amazon.it/*",
+        "https://www.amazon.es/*",
+        "https://www.amazon.com.be/*",
+        "https://www.amazon.nl/*",
+        "https://www.amazon.co.uk/*",
+        "https://www.amazon.pl/*",
+        "https://www.amazon.se/*",
+        "https://www.amazon.com/*",
+        "https://www.amazon.ca/*"
+      ],
+      "js": [
+        "shared/sites.js",
+        "shared/currency.js",
+        "shared/parser.js",
+        "shared/retailers.js",
+        "shared/retailer-parser.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Amazon Price Compare",
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    }
+  }
+}

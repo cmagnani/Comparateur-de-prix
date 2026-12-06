@@ -1,0 +1,18 @@
+{
+  "name": "amazon-price-compare-firefox",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Extension Firefox pour comparer les prix Amazon entre pays au survol",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.mjs",
+    "lint": "npx web-ext lint --source-dir=extension",
+    "build": "npx web-ext build --source-dir=extension --artifacts-dir=dist --overwrite-dest",
+    "test:e2e": "node tests/e2e/firefox-extension.e2e.mjs",
+    "start:firefox": "npx web-ext run --source-dir=extension --start-url=https://www.amazon.fr"
+  },
+  "devDependencies": {
+    "geckodriver": "^8.0.0",
+    "selenium-webdriver": "^4.54.0",
+    "web-ext": "^10.9.0"
+  }
+}

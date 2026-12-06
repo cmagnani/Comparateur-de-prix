@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon Price Compare</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="" width="24" height="24">
+        <div>
+          <h1>Amazon Price Compare</h1>
+          <p class="subtitle">Amazon &amp; autres sites e-commerce</p>
+        </div>
+      </div>
+      <label class="switch" title="Activer ou désactiver l'extension">
+        <input type="checkbox" id="toggle-enabled" aria-label="Activer le comparateur">
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <label for="select-location" class="section-title">Localisation des sites</label>
+      </div>
+      <select id="select-location" class="location-select"></select>
+      <p id="location-hint" class="hint-text"></p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Sites Amazon comparés</h2>
+        <button type="button" id="btn-reset-sites" class="link-btn">Défaut</button>
+      </div>
+      <div id="sites-grid" class="sites-grid" role="group" aria-label="Sites Amazon à comparer"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Autres sites e-commerce</h2>
+      </div>
+      <label class="option-row ecommerce-master">
+        <input type="checkbox" id="toggle-ecommerce">
+        <span>Comparer avec d'autres sites e-commerce</span>
+      </label>
+      <div id="retailers-grid" class="sites-grid" role="group" aria-label="Autres sites e-commerce"></div>
+    </section>
+
+    <section class="section">
+      <label class="option-row">
+        <input type="checkbox" id="toggle-currency">
+        <span>Convertir les devises vers celle du site actuel</span>
+      </label>
+    </section>
+
+    <section class="section cache-row">
+      <span id="cache-status" class="cache-status">Cache : …</span>
+      <button type="button" id="btn-clear-cache" class="secondary-btn">Vider le cache</button>
+    </section>
+
+    <footer class="footer">
+      Survolez n'importe quel prix sur Amazon pour afficher le comparatif multi-sites.
+    </footer>
+  </main>
+
+  <script src="shared/sites.js"></script>
+  <script src="shared/retailers.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
